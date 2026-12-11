@@ -2,7 +2,7 @@ import requests
 import json
 import logging
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 # ENAIRE ArcGIS REST FeatureServer URL
 BASE_URL = 'https://servais.enaire.es/insigniads/rest/services/DINAMIC/Aero_SRV_NOTAM_data_v3/FeatureServer'
@@ -189,13 +189,13 @@ def is_time_overlap(
   if not notam_start_epoch:
     return True
 
-  start_dt = datetime.fromtimestamp(notam_start_epoch / 1000)
+  start_dt = datetime.fromtimestamp(notam_start_epoch / 1000, tz=timezone.utc).replace(tzinfo=None)
 
   if start_dt > end_time:
     return False
 
   if notam_end_epoch:
-    end_dt = datetime.fromtimestamp(notam_end_epoch / 1000)
+    end_dt = datetime.fromtimestamp(notam_end_epoch / 1000, tz=timezone.utc).replace(tzinfo=None)
     if end_dt < start_time:
       return False
 
