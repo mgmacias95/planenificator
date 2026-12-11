@@ -12,11 +12,15 @@ import type {
 
 declare global {
 	interface Window {
-		loadPyodide: (options?: { indexURL?: string }) => Promise<PyodideInterface>;
+		loadPyodide: (options?: {
+			indexURL?: string;
+			maxMemoryBytes?: number;
+		}) => Promise<PyodideInterface>;
 	}
 }
 
-const PYODIDE_INDEX_URL = 'https://cdn.jsdelivr.net/pyodide/v314.0.7/full/';
+const PYODIDE_INDEX_URL = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+const PYODIDE_MAX_MEMORY_BYTES = 512 * 1024 * 1024;
 
 export interface PyodideEngineStatus {
 	state:
@@ -149,7 +153,8 @@ export class PyodideService implements IPyodideService {
 
 				// Load Pyodide WASM runtime from official CDN distribution
 				this.pyodide = await window.loadPyodide({
-					indexURL: PYODIDE_INDEX_URL
+					indexURL: PYODIDE_INDEX_URL,
+					maxMemoryBytes: PYODIDE_MAX_MEMORY_BYTES
 				});
 
 				this.status = {
@@ -159,7 +164,7 @@ export class PyodideService implements IPyodideService {
 
 				await this.pyodide.loadPackage(['micropip', 'requests', 'pyodide-http']);
 				const micropip = this.pyodide.pyimport('micropip');
-				await micropip.install(['geopy', 'tabulate']);
+				await micropip.install(['geopy']);
 
 				this.status = {
 					state: 'loading_modules',
