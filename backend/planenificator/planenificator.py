@@ -55,6 +55,7 @@ def generate_navigation_report(
   is_climbing = initial_alt < cruise_alt
   # and use another flag to check when the descend starts
   needs_descending = arrival_alt < cruise_alt
+  is_descending = False
 
   # compute top of climb
   climb_time = helpers.calculate_top_of_climb(
@@ -83,10 +84,17 @@ def generate_navigation_report(
     # compute distance between the current and the next waypoint
     dist_nm = geodesic(p1, p2).nautical
 
-    current_altitude = initial_alt if is_climbing else cruise_alt
+    if is_climbing:
+      current_altitude = initial_alt
+    elif is_descending:
+      current_altitude = arrival_alt
+    else:
+      current_altitude = cruise_alt
+
     met = meteo.fetch_meteo(
-        *coords[i], flight_start_date.strftime('%Y-%m-%dT%H:00'), 
-        target_altitude=current_altitude
+        *coords[i],
+        flight_start_date.strftime('%Y-%m-%dT%H:%M'),
+        target_altitude=current_altitude,
     )
 
     # compute the true course between the current and the next waypoint
@@ -133,6 +141,7 @@ def generate_navigation_report(
     elif needs_descending and total_traveled_distance + dist_nm >= descent_distance:
       logging.debug('Reached TOD')
       needs_descending = False
+      is_descending = True
       point_names.insert(i + 1, 'TOD')
       dist_nm = total_distance_nm - descent_distance
       ete = helpers.calculate_leg_ete(dist_nm, gs)

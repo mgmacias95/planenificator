@@ -312,7 +312,7 @@ ${placemarksXml}
           vy=py_vy,
           rate_of_climb=py_climb_rate,
           rate_of_descent=py_descent_rate,
-          flight_start_date=datetime.datetime.fromtimestamp(py_dep_time_epoch),
+          flight_start_date=datetime.datetime.fromtimestamp(py_dep_time_epoch, tz=datetime.timezone.utc).replace(tzinfo=None),
           dep_aerodrome=py_dep or None,
           dest_aerodrome=py_dest or None,
           alt_aerodromes=list(py_alts) if py_alts else None
